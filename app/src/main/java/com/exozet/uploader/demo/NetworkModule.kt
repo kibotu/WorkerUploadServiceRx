@@ -17,11 +17,11 @@ class NetworkModule(val authorizationInterceptor: AuthorizationInterceptor) {
 
     var environment = R.string.environment_preview.resString // R.string.environment_live.resString
 
-    val authorizationBaseUrl
+    val uploadBaseUrl: String
         get() = when (environment) {
-            R.string.environment_live.resString -> R.string.authorization_base_url_live
-            R.string.environment_preview.resString -> R.string.authorization_base_url_preview
-            else -> R.string.authorization_base_url_preview
+            R.string.environment_live.resString -> R.string.upload_base_url_live
+            R.string.environment_preview.resString -> R.string.upload_base_url_preview
+            else -> R.string.inventory_base_url_preview
         }.resString
 
     private fun createOkHttpClient(): OkHttpClient.Builder = OkHttpClient.Builder()
@@ -45,5 +45,5 @@ class NetworkModule(val authorizationInterceptor: AuthorizationInterceptor) {
         .build()
         .create(T::class.java)
 
-    fun createUploadService() = createWebService<UploadApi>(createOkHttpClient().build(), authorizationBaseUrl)
+    fun createUploadService() = createWebService<UploadApi>(createOkHttpClient().build(), uploadBaseUrl)
 }

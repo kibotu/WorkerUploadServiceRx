@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         multiDexEnabled true
-        applicationId "com.exozet.uploader.demo"
+        applicationId "com.exozet.uploadService.demo"
         minSdkVersion minSdkVer
         targetSdkVersion targetSdkVer
         versionCode 1
@@ -101,14 +101,20 @@ dependencies {
     implementation libs.constraintLayout
     implementation libs.androidKtx
 
-    implementation libs.gson
-
     implementation libs.rx2java
     implementation libs.rx2Android
+    implementation libs.rx2Kotlin
+    implementation libs.retrofit
+    implementation libs.retrofitAdapterRxJava2
+    implementation libs.retrofitConverterGson
+    implementation libs.okhttp3LoggingInterceptor
+    implementation libs.gson
 
-    implementation(libs.exozetCore)
+    implementation libs.exozetCore
+    implementation libs.logger
+    implementation libs.okhttp3ResponseEcho
 
-    implementation project(':uploader')
+    implementation project(':uploadService')
 }
 
 // region override support library version

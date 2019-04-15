@@ -3,7 +3,11 @@ package com.exozet.uploader.demo
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.exozet.uploader.Uploader
+import com.exozet.uploader.copyAssetFileToCache
+import com.exozet.uploader.internal.MediaObjectOperations
 import kotlinx.android.synthetic.main.activity_main.*
+import net.kibotu.logger.LogcatLogger
+import net.kibotu.logger.Logger
 
 class MainActivity : AppCompatActivity() {
 
@@ -11,22 +15,26 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        Logger.addLogger(LogcatLogger())
+
+        val uploader = Uploader(NetworkModule().createUploadService())
 
         upload_image.setOnClickListener {
             val fileName = "mountains.jpg"
+
             val mediaObjectOperations = MediaObjectOperations.Builder()
-                    .addFile(context.getCachedFilePath(fileName), MediaObjectType.INTERNAL_IMAGE)
-                    .setAdsId("")
-                    .build()
+                .addImage(copyAssetFileToCache(fileName)!!.path)
+                .setAdsId("")
+                .build()
             mediaObjectOperations.continuation.enqueue()
         }
+
         upload_video.setOnClickListener {
-            //todo : don't put large files into the project - update filename if want to test
             val fileName = ""
             val mediaObjectOperations = MediaObjectOperations.Builder()
-                    .addFile(this.context!!.getCachedFilePath(fileName), MediaObjectType.INTERNAL_IMAGE)
-                    .setAdsId("")
-                    .build()
+                .addVideo(copyAssetFileToCache(fileName)!!.path)
+                .setAdsId("")
+                .build()
             mediaObjectOperations.continuation.enqueue()
         }
     }

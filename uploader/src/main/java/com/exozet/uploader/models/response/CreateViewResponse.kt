@@ -1,0 +1,20 @@
+package com.exozet.uploader.models.response
+
+import com.exozet.uploader.models.Meta
+import com.exozet.uploader.models.PublicUrls
+import com.exozet.uploader.models.User
+import org.parceler.Parcel
+
+@Parcel(Parcel.Serialization.BEAN)
+data class CreateViewResponse(
+    var context: String? = null,
+    var id: String? = null,
+    var type: String? = null,
+    var adId: String? = null,
+    var state: String? = null,
+    var imageCollection: String? = null,
+    var mobileDeUser: User? = null,
+    var createdAt: String? = null,
+    var meta: Meta? = null,
+    var publicUrls: PublicUrls? = null
+)

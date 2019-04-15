@@ -67,7 +67,6 @@ android {
     // endregion
 }
 
-
 dependencies {
     implementation libs.kotlinJdk8
     implementation libs.supportDesign
@@ -75,10 +74,24 @@ dependencies {
     implementation libs.appCompatResources
     implementation libs.supportAnnotations
     implementation libs.androidKtx
+
+    implementation libs.rx2java
+    implementation libs.rx2Android
+    implementation libs.rx2Kotlin
+    implementation libs.retrofit
+    implementation libs.retrofitAdapterRxJava2
+    implementation libs.retrofitConverterGson
+    implementation libs.okhttp3LoggingInterceptor
     implementation libs.gson
 
     implementation libs.archWorkRuntime
     implementation libs.archWorkRxJava2
+
+    implementation libs.exozetCore
+    implementation libs.logger
+
+    implementation libs.parceler
+    kapt libs.parcelerProcessor
 }
 
 configurations.all {

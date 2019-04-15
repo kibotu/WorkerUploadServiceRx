@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+    <integer name="readTimeoutInSeconds">900</integer>
+    <integer name="writeTimeoutInSeconds">900</integer>
+    <integer name="connectTimeoutInSeconds">900</integer>
+    <integer name="timeoutDurationInSeconds">900</integer>
+</resources>

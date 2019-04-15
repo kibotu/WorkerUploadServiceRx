@@ -1,8 +1,13 @@
-package com.exozet.uploader
+package com.exozet.uploader.internal
+
+import android.os.Build
+import androidx.work.*
+import com.exozet.uploader.WifiConnectWorker
+
 /**
  * Builds and holds WorkContinuation based on supplied filters.
  */
-internal class MediaObjectOperations private constructor(val continuation: WorkContinuation) {
+class MediaObjectOperations private constructor(val continuation: WorkContinuation) {
 
     companion object {
         const val ARG_ADS_ID = "ARG_ADS_ID"
@@ -12,7 +17,7 @@ internal class MediaObjectOperations private constructor(val continuation: WorkC
         const val TAG_OUTPUT = "OUTPUT"
     }
 
-    internal class Builder {
+    class Builder {
 
         private val files = arrayListOf<Pair<String, MediaObjectType>>()
 
@@ -48,17 +53,18 @@ internal class MediaObjectOperations private constructor(val continuation: WorkC
         fun build(): MediaObjectOperations {
             var continuation = WorkManager.getInstance()
                 .beginUniqueWork(
-                    UploadWorker.UPLOAD_MEDIA_OBJECTS_WORK_NAME,
+                    "watch_wifi",
                     ExistingWorkPolicy.REPLACE,
-                    OneTimeWorkRequest.from(CheckConnectionStatusWorker::class.java)
+                    OneTimeWorkRequest.from(WifiConnectWorker::class.java)
                 )
 
             val constraints = Constraints.Builder().apply {
                 setRequiresBatteryNotLow(true)
-                setRequiredNetworkType(NetworkType.CONNECTED)
+                setRequiredNetworkType(NetworkType.UNMETERED)
                 setRequiresCharging(false)
                 setRequiresStorageNotLow(true)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) setRequiresDeviceIdle(true)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+                    setRequiresDeviceIdle(false)
             }.build()
 
             files.forEach { pair ->

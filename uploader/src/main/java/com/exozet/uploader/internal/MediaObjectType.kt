@@ -1,4 +1,4 @@
-package com.exozet.uploader
+package com.exozet.uploader.internal
 
 enum class MediaObjectType {
     EXTERNAL_VIDEO,

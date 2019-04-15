@@ -3,6 +3,7 @@ package com.exozet.uploader.demo
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.exozet.android.core.extensions.onClick
+import com.exozet.android.core.services.network.interceptors.AuthorizationInterceptor
 import com.exozet.uploader.Uploader
 import com.exozet.uploader.copyAssetFileToCache
 import com.exozet.uploader.internal.MediaObjectOperations
@@ -18,7 +19,7 @@ class MainActivity : AppCompatActivity() {
 
         Logger.addLogger(LogcatLogger())
 
-        Uploader(NetworkModule().createUploadService())
+        Uploader(NetworkModule(AuthorizationInterceptor { "6320447e-3e22-4d4c-b29a-89216cd82e4f" }).createUploadService())
 
         upload_image.onClick {
             uploadImage()

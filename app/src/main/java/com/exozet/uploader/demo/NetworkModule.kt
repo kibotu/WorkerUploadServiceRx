@@ -13,11 +13,11 @@ import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
-class NetworkModule {
+class NetworkModule(val authorizationInterceptor: AuthorizationInterceptor) {
 
     var environment = R.string.environment_preview.resString // R.string.environment_live.resString
 
-    val authorizationBaseUrl: String
+    val authorizationBaseUrl
         get() = when (environment) {
             R.string.environment_live.resString -> R.string.authorization_base_url_live
             R.string.environment_preview.resString -> R.string.authorization_base_url_preview
@@ -31,7 +31,7 @@ class NetworkModule {
         .connectTimeout(R.integer.connectTimeoutInSeconds.resLong, TimeUnit.SECONDS)
         .addInterceptor(UrlDecodedInterceptor())
         .addInterceptor(ContentTypeInterceptor())
-        .addInterceptor(AuthorizationInterceptor { "6320447e-3e22-4d4c-b29a-89216cd82e4f" })
+        .addInterceptor(authorizationInterceptor)
         .addInterceptor(createHttpLoggingInterceptor { R.bool.enable_http_logging.resBoolean })
         .addInterceptor(createOKLogInterceptor())
         .addInterceptor(LoadingInterceptor { logv(it.toJsonPrettyPrinting()) })

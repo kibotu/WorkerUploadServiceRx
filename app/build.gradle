@@ -115,6 +115,9 @@ dependencies {
     implementation libs.okhttp3ResponseEcho
 
     implementation project(':uploader')
+
+    implementation libs.parceler
+    kapt libs.parcelerProcessor
 }
 
 // region override support library version

@@ -114,7 +114,7 @@ dependencies {
     implementation libs.logger
     implementation libs.okhttp3ResponseEcho
 
-    implementation project(':uploadService')
+    implementation project(':uploader')
 }
 
 // region override support library version

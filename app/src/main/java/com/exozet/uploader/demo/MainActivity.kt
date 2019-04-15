@@ -2,6 +2,7 @@ package com.exozet.uploader.demo
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import com.exozet.android.core.extensions.onClick
 import com.exozet.uploader.Uploader
 import com.exozet.uploader.copyAssetFileToCache
 import com.exozet.uploader.internal.MediaObjectOperations
@@ -17,25 +18,34 @@ class MainActivity : AppCompatActivity() {
 
         Logger.addLogger(LogcatLogger())
 
-        val uploader = Uploader(NetworkModule().createUploadService())
+        Uploader(NetworkModule().createUploadService())
 
-        upload_image.setOnClickListener {
-            val fileName = "mountains.jpg"
-
-            val mediaObjectOperations = MediaObjectOperations.Builder()
-                .addImage(copyAssetFileToCache(fileName)!!.path)
-                .setAdsId("")
-                .build()
-            mediaObjectOperations.continuation.enqueue()
+        upload_image.onClick {
+            uploadImage()
         }
 
-        upload_video.setOnClickListener {
-            val fileName = ""
-            val mediaObjectOperations = MediaObjectOperations.Builder()
-                .addVideo(copyAssetFileToCache(fileName)!!.path)
-                .setAdsId("")
-                .build()
-            mediaObjectOperations.continuation.enqueue()
+        upload_video.onClick {
+            uploadVideo()
         }
+    }
+
+    private fun uploadImage() {
+        val fileName = "car.png"
+
+        val mediaObjectOperations = MediaObjectOperations.Builder()
+            .addImage(copyAssetFileToCache(fileName)!!.path)
+            .setAdsId("183675255")
+            .build()
+        mediaObjectOperations.continuation.enqueue()
+    }
+
+    private fun uploadVideo() {
+        val fileName = "towerbridge.mp4"
+
+        val mediaObjectOperations = MediaObjectOperations.Builder()
+            .addVideo(copyAssetFileToCache(fileName)!!.path)
+            .setAdsId("183675255")
+            .build()
+        mediaObjectOperations.continuation.enqueue()
     }
 }

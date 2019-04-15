@@ -2,9 +2,9 @@ package com.exozet.uploader
 
 import com.exozet.uploader.internal.UploadService
 
-class Uploader(private val uploadApi: UploadApi) {
+class Uploader(uploadApi: UploadApi) {
 
-    private val uploadService by lazy { UploadService(uploadApi) }
-
-
+    init {
+        UploadService.uploadApi = uploadApi
+    }
 }

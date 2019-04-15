@@ -1,16 +1,18 @@
 package com.exozet.uploader.internal
 
 import com.exozet.uploader.UploadApi
+import com.exozet.uploader.models.Media
 import com.exozet.uploader.models.request.CreateLogoViewRequest
 import com.exozet.uploader.models.request.CreateViewRequest
-import com.exozet.uploader.models.Media
 import io.reactivex.Single
 import okhttp3.MediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import java.io.File
 
-internal class UploadService(private val uploadApi: UploadApi) {
+object UploadService {
+
+    lateinit var uploadApi: UploadApi
 
     fun uploadExternalVideo(video: File): Single<Media> {
         val binaryContent = prepareFilePart(video, "video/mp4")

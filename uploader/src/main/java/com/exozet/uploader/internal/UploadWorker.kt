@@ -20,7 +20,6 @@ import java.io.File
  * Uploads Media object to a server using the [UploadApi].
  */
 internal class UploadWorker(
-    val uploadService: UploadService,
     context: Context,
     workerParameters: WorkerParameters
 ) : RxWorker(context, workerParameters) {
@@ -46,8 +45,8 @@ internal class UploadWorker(
     override fun createWork(): Single<Result> {
         val file = File(filePath)
 
-        val uploadInternalImage = uploadService.uploadInternalImage(file)
-        val uploadExternalVideo = uploadService.uploadExternalVideo(file)
+        val uploadInternalImage = UploadService.uploadInternalImage(file)
+        val uploadExternalVideo = UploadService.uploadExternalVideo(file)
         val uploadMediaObject = if (mediaType == imageType) uploadInternalImage else uploadExternalVideo
 
         return uploadMediaObject
@@ -79,12 +78,12 @@ internal class UploadWorker(
 
     private fun createView(it: Media): Single<CreateViewResponse> {
         return if (mediaType == imageType)
-            uploadService.createInternalView(adId = adsId, sourceMedia = it.id!!)
+            UploadService.createInternalView(adId = adsId, sourceMedia = it.id!!)
         else
-            uploadService.createExternalView(adId = adsId, sourceMedia = it.id!!)
+            UploadService.createExternalView(adId = adsId, sourceMedia = it.id!!)
     }
 
-    private fun createLogoForThisUser(it: Media): Single<User> = uploadService.createLogoView(it.id!!)
+    private fun createLogoForThisUser(it: Media): Single<User> = UploadService.createLogoView(it.id!!)
 
     companion object {
         private const val NOTIFICATION_UPLOAD_IMAGE_ID = 1_1

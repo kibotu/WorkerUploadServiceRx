@@ -14,9 +14,9 @@ buildscript {
         classpath plugin.kotlinGradle
         classpath plugin.kotlinApt
         classpath plugin.dexcountGradle
-        
-        classpath pluginLibrary.mavenGradle
+
         classpath pluginLibrary.gradleBintrayPlugin
+        classpath pluginLibrary.mavenGradle
     }
 }
 

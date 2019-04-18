@@ -107,3 +107,4 @@ configurations.all {
 }
 
 apply from: "${project.rootDir}/Android-Dependencies/javadoc.gradle"
+apply from: "${project.rootDir}/Android-Dependencies/bintray.gradle"

@@ -54,7 +54,7 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
             var continuation = WorkManager.getInstance()
                 .beginUniqueWork(
                     "watch_wifi",
-                    ExistingWorkPolicy.REPLACE,
+                    ExistingWorkPolicy.APPEND,
                     OneTimeWorkRequest.from(WifiConnectWorker::class.java)
                 )
 

@@ -13,6 +13,7 @@ data class CreateViewResponse(
     var adId: String? = null,
     var state: String? = null,
     var imageCollection: String? = null,
+    var useFreeImageCollection: Boolean? = null,
     var mobileDeUser: User? = null,
     var createdAt: String? = null,
     var meta: Meta? = null,

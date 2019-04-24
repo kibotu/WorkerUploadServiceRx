@@ -72,7 +72,11 @@ internal class UploadWorker(
             .doOnError {
                 notificationPublisher.cancel(notifyUploadId)
                 notificationPublisher.createStatusNotification(it.localizedMessage, fileName, notifyStatusId)
-                Result.failure()
+                Result.failure(Data.Builder()
+                        .putString(UPLOAD_AD_ID, adsId)
+                        .putBoolean(UPLOAD_WAS_IMAGE, mediaType == imageType)
+                        .putBoolean(UPLOAD_LOGO, logoFlag)
+                        .build())
             }
     }
 
@@ -91,5 +95,8 @@ internal class UploadWorker(
         private const val NOTIFICATION_STATUS_IMAGE_ID = 2_1
         private const val NOTIFICATION_STATUS_VIDEO_ID = 2_2
         const val UPLOAD_MEDIA_OBJECTS_RESULT = "UPLOAD_MEDIA_OBJECTS_RESULT"
+        const val UPLOAD_AD_ID = "UPLOAD_AD_ID"
+        const val UPLOAD_WAS_IMAGE = "UPLOAD_WAS_IMAGE"
+        const val UPLOAD_LOGO = "UPLOAD_LOGO"
     }
 }

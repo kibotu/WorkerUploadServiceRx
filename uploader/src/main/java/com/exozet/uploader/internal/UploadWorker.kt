@@ -13,7 +13,6 @@ import com.exozet.uploader.models.response.CreateViewResponse
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
-import me.jessyan.progressmanager.ProgressManager
 import net.kibotu.ContextHelper
 import java.io.File
 

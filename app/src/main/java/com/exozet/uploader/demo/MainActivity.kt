@@ -22,11 +22,12 @@ class MainActivity : AppCompatActivity() {
         Uploader(NetworkModule(AuthorizationInterceptor { "6320447e-3e22-4d4c-b29a-89216cd82e4f" }).createUploadService())
 
         upload_image.onClick {
-            uploadImage("183675255")
+            uploadImage("183675255", "car.png")
         }
 
         upload_video.onClick {
-            uploadVideo()
+            uploadVideo("265106349", "1556182710212_183675255.mp4")
+            uploadVideo("265106385", "test.mp4")
         }
 
         upload_multiple_images.onClick {
@@ -35,14 +36,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun uploadMultipleImages() {
-        uploadImage("265106349")
-        uploadImage("265106385")
-        uploadImage("265106392")
+        uploadImage("265106349", "car.png")
+        uploadImage("265106385", "car.png")
+        uploadImage("265106392", "car.png")
     }
 
-    private fun uploadImage(adsId: String) {
-        val fileName = "car.png"
-
+    private fun uploadImage(adsId: String, fileName: String) {
         val mediaObjectOperations = MediaObjectOperations.Builder()
             .addImage(copyAssetFileToCache(fileName)!!.path)
             .setAdsId(adsId)
@@ -50,12 +49,10 @@ class MainActivity : AppCompatActivity() {
         mediaObjectOperations.continuation.enqueue()
     }
 
-    private fun uploadVideo() {
-        val fileName = "towerbridge.mp4"
-
+    private fun uploadVideo(adsId: String, fileName: String) {
         val mediaObjectOperations = MediaObjectOperations.Builder()
             .addVideo(copyAssetFileToCache(fileName)!!.path)
-            .setAdsId("183675255")
+            .setAdsId(adsId)
             .build()
         mediaObjectOperations.continuation.enqueue()
     }

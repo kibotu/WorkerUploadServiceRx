@@ -7,12 +7,13 @@ import androidx.work.WorkerParameters
 import com.exozet.android.core.extensions.resString
 import com.exozet.android.core.provider.GsonProvider.gson
 import com.exozet.uploader.R
-import com.exozet.uploader.models.response.CreateViewResponse
 import com.exozet.uploader.models.Media
 import com.exozet.uploader.models.User
+import com.exozet.uploader.models.response.CreateViewResponse
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
+import me.jessyan.progressmanager.ProgressManager
 import net.kibotu.ContextHelper
 import java.io.File
 
@@ -50,20 +51,6 @@ internal class UploadWorker(
         val uploadMediaObject = if (mediaType == imageType) uploadInternalImage else uploadExternalVideo
 
         return uploadMediaObject
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
-            .flatMap {
-
-                val request = if (logoFlag) {
-                    createLogoForThisUser(it)
-                } else
-                    createView(it)
-
-                request.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread())
-            }
-            .map {
-                Result.success(Data.Builder().putString(UPLOAD_MEDIA_OBJECTS_RESULT, gson.toJson(it)).build())
-            }
             .doOnSubscribe { notificationPublisher.createUploadNotification(fileName, notifyUploadId) }
             .doAfterSuccess {
                 notificationPublisher.cancel(notifyUploadId)
@@ -72,12 +59,28 @@ internal class UploadWorker(
             .doOnError {
                 notificationPublisher.cancel(notifyUploadId)
                 notificationPublisher.createStatusNotification(it.localizedMessage, fileName, notifyStatusId)
-                Result.failure(Data.Builder()
+                Result.failure(
+                    Data.Builder()
                         .putString(UPLOAD_AD_ID, adsId)
                         .putBoolean(UPLOAD_WAS_IMAGE, mediaType == imageType)
                         .putBoolean(UPLOAD_LOGO, logoFlag)
-                        .build())
+                        .build()
+                )
             }
+            .flatMap {
+
+                val request = if (logoFlag) {
+                    createLogoForThisUser(it)
+                } else
+                    createView(it)
+
+                request
+            }
+            .map {
+                Result.success(Data.Builder().putString(UPLOAD_MEDIA_OBJECTS_RESULT, gson.toJson(it)).build())
+            }
+            .subscribeOn(Schedulers.io())
+            .observeOn(AndroidSchedulers.mainThread())
     }
 
     private fun createView(it: Media): Single<CreateViewResponse> {

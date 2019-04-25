@@ -6,6 +6,7 @@ import com.exozet.android.core.extensions.resString
 import com.exozet.android.core.extensions.toJsonPrettyPrinting
 import com.exozet.android.core.services.network.interceptors.*
 import com.exozet.uploader.UploadApi
+import me.jessyan.progressmanager.ProgressManager
 import net.kibotu.logger.Logger.logv
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -13,16 +14,20 @@ import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
+
 class NetworkModule(val authorizationInterceptor: AuthorizationInterceptor) {
 
-    var environment = R.string.environment_preview.resString // R.string.environment_live.resString
+    companion object {
 
-    val uploadBaseUrl: String
-        get() = when (environment) {
-            R.string.environment_live.resString -> R.string.upload_base_url_live
-            R.string.environment_preview.resString -> R.string.upload_base_url_preview
-            else -> R.string.inventory_base_url_preview
-        }.resString
+        var environment = R.string.environment_preview.resString // R.string.environment_live.resString
+
+        val uploadBaseUrl: String
+            get() = when (environment) {
+                R.string.environment_live.resString -> R.string.upload_base_url_live
+                R.string.environment_preview.resString -> R.string.upload_base_url_preview
+                else -> R.string.inventory_base_url_preview
+            }.resString
+    }
 
     private fun createOkHttpClient(): OkHttpClient.Builder = OkHttpClient.Builder()
         .retryOnConnectionFailure(true)
@@ -45,5 +50,5 @@ class NetworkModule(val authorizationInterceptor: AuthorizationInterceptor) {
         .build()
         .create(T::class.java)
 
-    fun createUploadService() = createWebService<UploadApi>(createOkHttpClient().build(), uploadBaseUrl)
+    fun createUploadService() = createWebService<UploadApi>(ProgressManager.getInstance().with(createOkHttpClient()).build(), uploadBaseUrl)
 }

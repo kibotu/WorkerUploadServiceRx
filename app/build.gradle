@@ -121,6 +121,8 @@ dependencies {
 
     implementation libs.parceler
     kapt libs.parcelerProcessor
+
+    implementation libs.progressManager
 }
 
 // region override support library version

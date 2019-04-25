@@ -75,6 +75,7 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
                     .setInputData(createInputData(it))
                     .setConstraints(constraints)
                     .addTag(adsId)
+                    .addTag(it.first)
                     .addTag(MediaObjectOperations::class.java.simpleName)
                     .build()
 

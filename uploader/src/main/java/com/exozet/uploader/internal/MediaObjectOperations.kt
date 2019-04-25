@@ -2,6 +2,8 @@ package com.exozet.uploader.internal
 
 import android.os.Build
 import androidx.work.*
+import com.exozet.android.core.extensions.resString
+import com.exozet.uploader.R
 import com.exozet.uploader.WifiConnectWorker
 
 /**
@@ -14,7 +16,6 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
         const val ARG_FILE_PATH = "ARG_FILE_PATH"
         const val ARG_MEDIA_TYPE = "ARG_MEDIA_TYPE"
         const val ARG_LOGO_FLAG = "ARG_LOGO_FLAG"
-        const val TAG_OUTPUT = "OUTPUT"
     }
 
     class Builder {
@@ -24,6 +25,8 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
         private var adsId = ""
 
         private var isUploadingLogo = false
+
+        private var pushNotificationAppName: String = R.string.app_name.resString
 
         fun addFile(path: String?, objectType: MediaObjectType): Builder {
             if (path != null)
@@ -67,11 +70,11 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
                     setRequiresDeviceIdle(false)
             }.build()
 
-            files.forEach { pair ->
+            files.forEach {
                 val upload = OneTimeWorkRequestBuilder<UploadWorker>()
-                    .setInputData(createInputData(pair))
+                    .setInputData(createInputData(it))
                     .setConstraints(constraints)
-                    .addTag(TAG_OUTPUT)
+                    .addTag(it.first)
                     .addTag(MediaObjectOperations::class.java.simpleName)
                     .build()
 

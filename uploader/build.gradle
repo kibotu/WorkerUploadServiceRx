@@ -84,11 +84,11 @@ dependencies {
     implementation libs.okhttp3LoggingInterceptor
     implementation libs.gson
 
-    api libs.archWorkRuntime
-    api libs.archWorkRxJava2
+    implementation libs.archWorkRuntime
+    implementation libs.archWorkRxJava2
 
-    implementation libs.exozetCore
-    implementation libs.logger
+    compileOnly libs.exozetCore
+    compileOnly libs.logger
 
     implementation libs.parceler
     kapt libs.parcelerProcessor

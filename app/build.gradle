@@ -110,6 +110,9 @@ dependencies {
     implementation libs.okhttp3LoggingInterceptor
     implementation libs.gson
 
+    implementation libs.archWorkRuntime
+    implementation libs.archWorkRxJava2
+
     implementation libs.exozetCore
     implementation libs.logger
     implementation libs.okhttp3ResponseEcho

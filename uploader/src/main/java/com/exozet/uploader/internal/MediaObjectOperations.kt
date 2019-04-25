@@ -74,7 +74,7 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
                 val upload = OneTimeWorkRequestBuilder<UploadWorker>()
                     .setInputData(createInputData(it))
                     .setConstraints(constraints)
-                    .addTag(it.first)
+                    .addTag(adsId)
                     .addTag(MediaObjectOperations::class.java.simpleName)
                     .build()
 

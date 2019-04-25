@@ -22,20 +22,30 @@ class MainActivity : AppCompatActivity() {
         Uploader(NetworkModule(AuthorizationInterceptor { "6320447e-3e22-4d4c-b29a-89216cd82e4f" }).createUploadService())
 
         upload_image.onClick {
-            uploadImage()
+            uploadImage("183675255")
         }
 
         upload_video.onClick {
             uploadVideo()
         }
+
+        upload_multiple_images.onClick {
+            uploadMultipleImages()
+        }
     }
 
-    private fun uploadImage() {
+    private fun uploadMultipleImages() {
+        uploadImage("265106349")
+        uploadImage("265106385")
+        uploadImage("265106392")
+    }
+
+    private fun uploadImage(adsId: String) {
         val fileName = "car.png"
 
         val mediaObjectOperations = MediaObjectOperations.Builder()
             .addImage(copyAssetFileToCache(fileName)!!.path)
-            .setAdsId("183675255")
+            .setAdsId(adsId)
             .build()
         mediaObjectOperations.continuation.enqueue()
     }

@@ -3,17 +3,18 @@ package com.exozet.uploader.internal
 import android.app.NotificationManager
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.os.Build.VERSION.SDK_INT
+import android.os.Build.VERSION_CODES.O
 import androidx.core.app.NotificationCompat
-import com.exozet.android.core.extensions.resString
-import com.exozet.android.core.services.notifications.PushNotificationPublisher
+import com.exozet.android.core.extensions.resName
 import com.exozet.uploader.R
 
-internal class NotificationPublisher(val context: Context) {
+internal class NotificationPublisher(private val context: Context) {
 
     private val notificationManager by lazy { context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager }
 
     fun createUploadNotification(fileName: String, id: Int) {
-        val notification = NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, context.packageName)
             .setSmallIcon(R.drawable.ic_file_upload_black_24dp)
             .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.ic_launcher))
             .setContentTitle(context.getString(R.string.notification_upload_progress, fileName))
@@ -21,16 +22,14 @@ internal class NotificationPublisher(val context: Context) {
             .setOngoing(true)
             .build()
 
-        PushNotificationPublisher
-
         with(notificationManager) {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                val mChannel = android.app.NotificationChannel(
-                    NOTIFICATION_CHANNEL_ID,
-                    R.string.app_name.resString,
+            if (SDK_INT >= O) {
+                val channel = android.app.NotificationChannel(
+                    context.packageName,
+                    R.string.channel_human_readable_title.resName,
                     NotificationManager.IMPORTANCE_HIGH
                 )
-                createNotificationChannel(mChannel)
+                createNotificationChannel(channel)
             }
             // Issue the notification.
             notify(id, notification)
@@ -38,7 +37,7 @@ internal class NotificationPublisher(val context: Context) {
     }
 
     fun createStatusNotification(message: String, fileName: String, id: Int) {
-        val notification = NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, context.packageName)
             .setSmallIcon(R.drawable.ic_file_upload_black_24dp)
             .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.ic_launcher))
             .setContentTitle(context.getString(R.string.notification_upload_progress, fileName))
@@ -52,8 +51,4 @@ internal class NotificationPublisher(val context: Context) {
     }
 
     fun cancel(id: Int) = notificationManager.cancel(id)
-
-    companion object {
-        private const val NOTIFICATION_CHANNEL_ID = "NOTIFICATION_CHANNEL_ID"
-    }
 }

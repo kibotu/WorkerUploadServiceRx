@@ -34,7 +34,7 @@ interface UploadApi {
     fun createInternalView(@Body data: CreateViewRequest): Single<CreateViewResponse>
 
     @Headers("Authorization: Bearer")
-    @POST("/api/v2/external_views/")
+    @POST("/api/v2/external_views")
     fun createExternalView(@Body data: CreateViewRequest): Single<CreateViewResponse>
 
     @Headers("Authorization: Bearer")

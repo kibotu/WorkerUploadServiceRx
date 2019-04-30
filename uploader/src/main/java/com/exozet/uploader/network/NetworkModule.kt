@@ -1,10 +1,12 @@
-package com.exozet.uploader.demo
+package com.exozet.uploader.network
 
 import com.exozet.android.core.extensions.resBoolean
 import com.exozet.android.core.extensions.resLong
-import com.exozet.android.core.extensions.resString
 import com.exozet.android.core.extensions.toJsonPrettyPrinting
 import com.exozet.android.core.services.network.interceptors.*
+import com.exozet.android.core.storage.secureStorage
+import com.exozet.android.core.storage.sharedPreference
+import com.exozet.uploader.R
 import com.exozet.uploader.UploadApi
 import me.jessyan.progressmanager.ProgressManager
 import net.kibotu.logger.Logger.logv
@@ -15,19 +17,11 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 
-class NetworkModule(val authorizationInterceptor: AuthorizationInterceptor) {
+class NetworkModule {
 
-    companion object {
+    private var accessToken by secureStorage("access_token", "")
 
-        var environment = R.string.environment_preview.resString // R.string.environment_live.resString
-
-        val uploadBaseUrl: String
-            get() = when (environment) {
-                R.string.environment_live.resString -> R.string.upload_base_url_live
-                R.string.environment_preview.resString -> R.string.upload_base_url_preview
-                else -> R.string.inventory_base_url_preview
-            }.resString
-    }
+    private var baseUrl by sharedPreference("baseUrl", "")
 
     private fun createOkHttpClient(): OkHttpClient.Builder = OkHttpClient.Builder()
         .retryOnConnectionFailure(true)
@@ -36,9 +30,8 @@ class NetworkModule(val authorizationInterceptor: AuthorizationInterceptor) {
         .connectTimeout(R.integer.connectTimeoutInSeconds.resLong, TimeUnit.SECONDS)
         .addInterceptor(UrlDecodedInterceptor())
         .addInterceptor(ContentTypeInterceptor())
-        .addInterceptor(authorizationInterceptor)
+        .addInterceptor(AuthorizationInterceptor { accessToken })
         .addInterceptor(createHttpLoggingInterceptor { R.bool.enable_http_logging.resBoolean })
-        .addInterceptor(createOKLogInterceptor())
         .addInterceptor(LoadingInterceptor { logv(it.toJsonPrettyPrinting()) })
         .addCertificates(/*"certificate.pem"*/ dangerouslyTrustingAllHosts = R.bool.dangerously_trusting_all_hosts.resBoolean)
 
@@ -50,5 +43,5 @@ class NetworkModule(val authorizationInterceptor: AuthorizationInterceptor) {
         .build()
         .create(T::class.java)
 
-    fun createUploadService() = createWebService<UploadApi>(ProgressManager.getInstance().with(createOkHttpClient()).build(), uploadBaseUrl)
+    fun createUploadService() = createWebService<UploadApi>(ProgressManager.getInstance().with(createOkHttpClient()).build(), baseUrl)
 }

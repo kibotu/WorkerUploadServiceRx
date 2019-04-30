@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <integer name="readTimeoutInSeconds">15</integer>
-    <integer name="writeTimeoutInSeconds">15</integer>
-    <integer name="connectTimeoutInSeconds">15</integer>
-    <integer name="timeoutDurationInSeconds">15</integer>
+    <integer name="readTimeoutInSeconds">120</integer>
+    <integer name="writeTimeoutInSeconds">120</integer>
+    <integer name="connectTimeoutInSeconds">120</integer>
+    <integer name="timeoutDurationInSeconds">120</integer>
+
+    <bool name="enable_http_logging">true</bool>
+    <bool name="dangerously_trusting_all_hosts">false</bool>
+
+    <string name="notification_upload_progress">Uploading %s</string>
+    <string name="channel_human_readable_title">Notification Title</string>
+    <string name="default_notification_channel_id">Default Notification Channel</string>
+    <string name="notification_upload_success">Sending the file successfully!</string>
+
 </resources>

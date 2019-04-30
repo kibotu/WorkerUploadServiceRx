@@ -1,40 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-
-    <string name="default_environment">@string/environment_preview</string>
-
-    <string name="environment_preview">Preview</string>
-    <string name="environment_live">Live</string>
-
-    <string-array name="endpoints">
-        <item>@string/environment_preview</item>
-        <item>@string/environment_live</item>
-    </string-array>
-
-    <string name="authorization_base_url_preview">https://handel.mobile.de</string>
-    <string name="authorization_base_url_live">https://handel.mobile.de</string>
-
-    <string name="inventory_base_url_preview">https://services.mobile.de</string>
-    <string name="inventory_base_url_live">https://services.mobile.de</string>
-
-    <string name="upload_base_url_preview">http://mobile.de.stage1.prod.exozet.com</string>
-    <string name="upload_base_url_live">http://mobile-de.live.exozet.com</string>
-
-    <string name="authorization_client_id">192e2400-cd27-44e6-a6ac-972bd15640ed</string>
-    <string name="authorization_grant_type">authorization_code</string>
-    <string name="authorization_response_type">code</string>
-    <string name="authorization_scope">read_inventory write_images read_user</string>
-    <string name="authorization_redirect_uri" formatted="false">de.mobile.seller://three-sixty-app</string>
-    <string name="authorization_code_challenge_method">S256</string>
-
-
-    <string name="notification_upload_progress">Hochladen %s</string>
-    <string name="channel_human_readable_title">Auto-Panaroma</string>
-    <string name="default_notification_channel_id">Auto-Panaroma</string>
-    <string name="notification_upload_success">Senden der Datei erfolgreich!</string>
-
-    <bool name="enable_http_logging">true</bool>
-    <bool name="dangerously_trusting_all_hosts">false</bool>
-
 </resources>

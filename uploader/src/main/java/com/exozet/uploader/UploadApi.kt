@@ -1,10 +1,10 @@
 package com.exozet.uploader
 
-import com.exozet.uploader.models.*
+import com.exozet.uploader.models.Media
+import com.exozet.uploader.models.User
 import com.exozet.uploader.models.request.CreateLogoViewRequest
 import com.exozet.uploader.models.request.CreateViewRequest
 import com.exozet.uploader.models.response.CreateViewResponse
-import com.exozet.uploader.models.User
 import io.reactivex.Single
 import okhttp3.MultipartBody
 import okhttp3.RequestBody

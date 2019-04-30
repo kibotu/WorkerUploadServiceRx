@@ -115,14 +115,11 @@ dependencies {
 
     implementation libs.exozetCore
     implementation libs.logger
-    implementation libs.okhttp3ResponseEcho
 
     implementation project(':uploader')
 
     implementation libs.parceler
     kapt libs.parcelerProcessor
-
-    implementation libs.progressManager
 }
 
 // region override support library version

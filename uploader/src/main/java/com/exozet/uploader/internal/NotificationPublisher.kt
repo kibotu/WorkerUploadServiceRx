@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.O
+import androidx.annotation.IntRange
 import androidx.core.app.NotificationCompat
 import com.exozet.android.core.extensions.resName
 import com.exozet.uploader.R
@@ -13,13 +14,13 @@ internal class NotificationPublisher(private val context: Context) {
 
     private val notificationManager by lazy { context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager }
 
-    fun createUploadNotification(fileName: String, id: Int) {
+    fun createUploadNotification(fileName: String, id: Int, @IntRange(from = 0, to = 100) progress: Int? = null) {
         val notification = NotificationCompat.Builder(context, context.packageName)
             .setSmallIcon(R.drawable.ic_file_upload_black_24dp)
             .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.ic_launcher))
             .setContentTitle(context.getString(R.string.notification_upload_progress, fileName))
-            .setProgress(100, 1, true)
-            .setOngoing(true)
+            .setProgress(100, progress ?: 1, progress == null)
+            .setOngoing(progress == null || progress < 100)
             .build()
 
         with(notificationManager) {

@@ -92,6 +92,9 @@ dependencies {
 
     implementation libs.parceler
     kapt libs.parcelerProcessor
+
+//    implementation libs.progressManager
+    implementation libs.progressManagerFork
 }
 
 configurations.all {

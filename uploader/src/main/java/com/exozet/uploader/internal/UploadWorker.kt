@@ -5,15 +5,22 @@ import androidx.work.Data
 import androidx.work.RxWorker
 import androidx.work.WorkerParameters
 import com.exozet.android.core.extensions.resString
+import com.exozet.android.core.misc.UIDGenerator
 import com.exozet.android.core.provider.GsonProvider.gson
+import com.exozet.android.core.storage.sharedPreference
 import com.exozet.uploader.R
 import com.exozet.uploader.models.Media
 import com.exozet.uploader.models.User
 import com.exozet.uploader.models.response.CreateViewResponse
+import com.exozet.uploader.network.NetworkModule
 import io.reactivex.Single
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.schedulers.Schedulers
+import me.jessyan.progressmanager.ProgressListener
+import me.jessyan.progressmanager.ProgressManager
+import me.jessyan.progressmanager.body.ProgressInfo
 import net.kibotu.ContextHelper
+import net.kibotu.logger.Logger.logv
 import java.io.File
 
 /**
@@ -22,7 +29,7 @@ import java.io.File
 internal class UploadWorker(
     context: Context,
     workerParameters: WorkerParameters
-) : RxWorker(context, workerParameters) {
+) : RxWorker(context, workerParameters), ProgressListener {
 
     private val filePath = inputData.getString(MediaObjectOperations.ARG_FILE_PATH) ?: ""
 
@@ -42,20 +49,44 @@ internal class UploadWorker(
 
     private val notificationPublisher = NotificationPublisher(ContextHelper.getApplication()!!)
 
+    private val uploadService by lazy { UploadService(NetworkModule().createUploadService()) }
+
+    private val uuid = UIDGenerator.newUID()
+
+    private var baseUrl by sharedPreference("upload_base_url", "")
+
+    init {
+        ProgressManager.getInstance().setRefreshTime(100)
+    }
+
     override fun createWork(): Single<Result> {
         val file = File(filePath)
 
-        val uploadInternalImage = UploadService.uploadInternalImage(file)
-        val uploadExternalVideo = UploadService.uploadExternalVideo(file)
+        val uploadUrl = "$baseUrl/api/media_objects"
+
+        logv("createWork for file=$filePath uploadUrl=$uploadUrl")
+
+//        ProgressManager.getInstance().addRequestListener("http://mobile.de.stage1.prod.exozet.com/api/media_objects", this)
+        ProgressManager.getInstance().addRequestListener(uploadUrl, this)
+
+        val uploadInternalImage = uploadService.uploadInternalImage(file)
+        val uploadExternalVideo = uploadService.uploadExternalVideo(file)
         val uploadMediaObject = if (mediaType == imageType) uploadInternalImage else uploadExternalVideo
 
         return uploadMediaObject
-            .doOnSubscribe { notificationPublisher.createUploadNotification(fileName, notifyUploadId) }
+            .doOnSubscribe {
+                logv("$uuid doOnSubscribe")
+                notificationPublisher.createUploadNotification(fileName, notifyUploadId)
+            }
             .doAfterSuccess {
+                logv("$uuid doAfterSuccess $progress")
+                ProgressManager.getInstance().removeRequestListener(this)
                 notificationPublisher.cancel(notifyUploadId)
                 notificationPublisher.createStatusNotification(R.string.notification_upload_success.resString, fileName, notifyStatusId)
             }
             .doOnError {
+                logv("$uuid doOnError $progress")
+                ProgressManager.getInstance().removeRequestListener(this)
                 notificationPublisher.cancel(notifyUploadId)
                 notificationPublisher.createStatusNotification(it.localizedMessage, fileName, notifyStatusId)
                 Result.failure(
@@ -67,29 +98,49 @@ internal class UploadWorker(
                 )
             }
             .flatMap {
+                logv("$uuid flatMap")
 
                 val request = if (logoFlag) {
+                    logv("$uuid createLogoForThisUser")
                     createLogoForThisUser(it)
-                } else
+                } else {
+                    logv("$uuid createView")
                     createView(it)
+                }
 
                 request
             }
             .map {
-                Result.success(Data.Builder().putString(UPLOAD_MEDIA_OBJECTS_RESULT, gson.toJson(it)).build())
+                logv("$uuid map")
+                Result.success(
+                    Data.Builder()
+                        .putString(UPLOAD_MEDIA_OBJECTS_RESULT, gson.toJson(it))
+                        .build()
+                )
             }
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
     }
 
-    private fun createView(it: Media): Single<CreateViewResponse> {
-        return if (mediaType == imageType)
-            UploadService.createInternalView(adId = adsId, sourceMedia = it.id!!)
-        else
-            UploadService.createExternalView(adId = adsId, sourceMedia = it.id!!)
+    var progress: ProgressInfo? = null
+
+    override fun onProgress(progressInfo: ProgressInfo?) {
+        logv("$uuid onProgress percent=${progressInfo?.percent} speed=${progressInfo?.speed} $progressInfo")
+        progress = progressInfo
+        notificationPublisher.createUploadNotification(fileName, notifyUploadId, progress?.percent)
     }
 
-    private fun createLogoForThisUser(it: Media): Single<User> = UploadService.createLogoView(it.id!!)
+    override fun onError(id: Long, e: java.lang.Exception?) {
+        logv("$uuid onError ${e?.localizedMessage}")
+        e?.printStackTrace()
+    }
+
+    private fun createView(it: Media): Single<CreateViewResponse> = when (mediaType) {
+        imageType -> uploadService.createInternalView(adId = adsId, sourceMedia = it.id!!)
+        else -> uploadService.createExternalView(adId = adsId, sourceMedia = it.id!!)
+    }
+
+    private fun createLogoForThisUser(it: Media): Single<User> = uploadService.createLogoView(it.id!!)
 
     companion object {
         private const val NOTIFICATION_UPLOAD_IMAGE_ID = 1_1

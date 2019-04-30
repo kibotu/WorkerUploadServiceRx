@@ -8,6 +8,7 @@ import com.exozet.android.core.storage.secureStorage
 import com.exozet.android.core.storage.sharedPreference
 import com.exozet.uploader.copyAssetFileToCache
 import com.exozet.uploader.internal.MediaObjectOperations
+import com.exozet.uploader.network.NetworkModule
 import kotlinx.android.synthetic.main.activity_main.*
 import net.kibotu.logger.LogcatLogger
 import net.kibotu.logger.Logger
@@ -17,7 +18,7 @@ class MainActivity : AppCompatActivity() {
 
     private var accessToken by secureStorage("access_token", "")
 
-    private var baseUrl by sharedPreference("upload_base_url", "")
+    private var baseUrl by sharedPreference(NetworkModule.UPLOAD_BASE_URL_KEY, "")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -19,9 +19,13 @@ import java.util.concurrent.TimeUnit
 
 class NetworkModule {
 
+    companion object {
+        const val UPLOAD_BASE_URL_KEY = "upload_base_url"
+    }
+
     private var accessToken by secureStorage("access_token", "")
 
-    private var baseUrl by sharedPreference("baseUrl", "")
+    private var baseUrl by sharedPreference(UPLOAD_BASE_URL_KEY, "")
 
     private fun createOkHttpClient(): OkHttpClient.Builder = OkHttpClient.Builder()
         .retryOnConnectionFailure(true)

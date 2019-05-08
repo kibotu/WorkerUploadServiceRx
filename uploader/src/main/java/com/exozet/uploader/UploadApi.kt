@@ -15,6 +15,7 @@ interface UploadApi {
 
     @Headers("Authorization: Bearer")
     @Multipart
+    @Streaming
     @POST("api/media_objects")
     fun uploadExternalVideo(
         @Part("providerName") providerName: RequestBody,
@@ -23,6 +24,7 @@ interface UploadApi {
 
     @Headers("Authorization: Bearer")
     @Multipart
+    @Streaming
     @POST("api/media_objects")
     fun uploadInternalImage(
         @Part("providerName") providerName: RequestBody,

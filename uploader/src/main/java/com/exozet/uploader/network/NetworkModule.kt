@@ -32,7 +32,6 @@ class NetworkModule {
         .readTimeout(R.integer.readTimeoutInSeconds.resLong, TimeUnit.SECONDS)
         .writeTimeout(R.integer.writeTimeoutInSeconds.resLong, TimeUnit.SECONDS)
         .connectTimeout(R.integer.connectTimeoutInSeconds.resLong, TimeUnit.SECONDS)
-        .addInterceptor(UrlDecodedInterceptor())
         .addInterceptor(ContentTypeInterceptor())
         .addInterceptor(AuthorizationInterceptor { accessToken })
         .addInterceptor(createHttpLoggingInterceptor { R.bool.enable_http_logging.resBoolean })

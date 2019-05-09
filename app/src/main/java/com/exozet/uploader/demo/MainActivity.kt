@@ -1,7 +1,12 @@
 package com.exozet.uploader.demo
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.work.WorkManager
 import com.exozet.android.core.extensions.onClick
 import com.exozet.android.core.storage.secureStorage
@@ -45,6 +50,14 @@ class MainActivity : AppCompatActivity() {
             uploadMultipleImages()
         }
 
+        LocalBroadcastManager.getInstance(this)
+                .registerReceiver(broadcastReceiver, intentFilter())
+    }
+
+    override fun onPause() {
+        super.onPause()
+        LocalBroadcastManager.getInstance(this)
+                .unregisterReceiver(broadcastReceiver)
     }
 
     private fun uploadMultipleImages() {
@@ -55,17 +68,29 @@ class MainActivity : AppCompatActivity() {
 
     private fun uploadImage(adsId: String, fileName: String) {
         val mediaObjectOperations = MediaObjectOperations.Builder()
-            .addImage(copyAssetFileToCache(fileName)!!.path)
-            .setAdsId(adsId)
-            .build()
+                .addImage(copyAssetFileToCache(fileName)!!.path)
+                .setAdsId(adsId)
+                .build()
         mediaObjectOperations.continuation.enqueue()
     }
 
     private fun uploadVideo(adsId: String, fileName: String) {
         val mediaObjectOperations = MediaObjectOperations.Builder()
-            .addVideo(copyAssetFileToCache(fileName)!!.path)
-            .setAdsId(adsId)
-            .build()
+                .addVideo(copyAssetFileToCache(fileName)!!.path)
+                .setAdsId(adsId)
+                .build()
         mediaObjectOperations.continuation.enqueue()
+    }
+
+    val broadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(contxt: Context?, intent: Intent?) {
+            logv(intent?.getStringExtra(MediaObjectOperations.UPLOAD_MEDIA_VIEW))
+        }
+    }
+
+    private fun intentFilter(): IntentFilter {
+        val intentFilter = IntentFilter()
+        intentFilter.addAction(MediaObjectOperations::class.java.simpleName)
+        return intentFilter
     }
 }

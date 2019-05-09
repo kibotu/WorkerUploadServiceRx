@@ -1,6 +1,8 @@
 package com.exozet.uploader.internal
 
 import android.content.Context
+import android.content.Intent
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.work.Data
 import androidx.work.RxWorker
 import androidx.work.WorkerParameters
@@ -10,6 +12,7 @@ import com.exozet.android.core.provider.GsonProvider.gson
 import com.exozet.android.core.storage.sharedPreference
 import com.exozet.uploader.R
 import com.exozet.uploader.models.Media
+import com.exozet.uploader.models.UploadingView
 import com.exozet.uploader.models.User
 import com.exozet.uploader.models.response.CreateViewResponse
 import com.exozet.uploader.network.NetworkModule
@@ -27,8 +30,8 @@ import java.io.File
  * Uploads Media object to a server using the [UploadApi].
  */
 internal class UploadWorker(
-    context: Context,
-    workerParameters: WorkerParameters
+        context: Context,
+        workerParameters: WorkerParameters
 ) : RxWorker(context, workerParameters), ProgressListener {
 
     private val filePath = inputData.getString(MediaObjectOperations.ARG_FILE_PATH) ?: ""
@@ -41,7 +44,8 @@ internal class UploadWorker(
 
     private val fileName = filePath.substring(filePath.lastIndexOf("/") + 1)
 
-    private val mediaType: String = inputData.getString(MediaObjectOperations.ARG_MEDIA_TYPE) ?: imageType
+    private val mediaType: String = inputData.getString(MediaObjectOperations.ARG_MEDIA_TYPE)
+            ?: imageType
 
     private val notifyUploadId = if (mediaType == imageType) NOTIFICATION_UPLOAD_IMAGE_ID else NOTIFICATION_UPLOAD_VIDEO_ID
 
@@ -74,60 +78,66 @@ internal class UploadWorker(
         val uploadMediaObject = if (mediaType == imageType) uploadInternalImage else uploadExternalVideo
 
         return uploadMediaObject
-            .doOnSubscribe {
-                logv("$uuid doOnSubscribe")
-                notificationPublisher.createUploadNotification(fileName, notifyUploadId)
-            }
-            .doAfterSuccess {
-                logv("$uuid doAfterSuccess $progress")
-                ProgressManager.getInstance().removeRequestListener(this)
-                notificationPublisher.cancel(notifyUploadId)
-                notificationPublisher.createStatusNotification(R.string.notification_upload_success.resString, fileName, notifyStatusId)
-            }
-            .doOnError {
-                logv("$uuid doOnError $progress")
-                ProgressManager.getInstance().removeRequestListener(this)
-                notificationPublisher.cancel(notifyUploadId)
-                notificationPublisher.createStatusNotification(it.localizedMessage, fileName, notifyStatusId)
-                Result.failure(
-                    Data.Builder()
-                        .putString(UPLOAD_AD_ID, adsId)
-                        .putBoolean(UPLOAD_WAS_IMAGE, mediaType == imageType)
-                        .putBoolean(UPLOAD_LOGO, logoFlag)
-                        .build()
-                )
-            }
-            .flatMap {
-                logv("$uuid flatMap")
-
-                val request = if (logoFlag) {
-                    logv("$uuid createLogoForThisUser")
-                    createLogoForThisUser(it)
-                } else {
-                    logv("$uuid createView")
-                    createView(it)
+                .doOnSubscribe {
+                    logv("$uuid doOnSubscribe")
+                    notificationPublisher.createUploadNotification(fileName, notifyUploadId)
                 }
+                .doAfterSuccess {
+                    logv("$uuid doAfterSuccess $progress")
+                    ProgressManager.getInstance().removeRequestListener(this)
+                    notificationPublisher.cancel(notifyUploadId)
+                    notificationPublisher.createStatusNotification(R.string.notification_upload_success.resString, fileName, notifyStatusId)
+                }
+                .doOnError {
+                    logv("$uuid doOnError $progress")
+                    ProgressManager.getInstance().removeRequestListener(this)
+                    notificationPublisher.cancel(notifyUploadId)
+                    notificationPublisher.createStatusNotification(it.localizedMessage, fileName, notifyStatusId)
+                    Result.failure(
+                            Data.Builder()
+                                    .putString(UPLOAD_AD_ID, adsId)
+                                    .putBoolean(UPLOAD_WAS_IMAGE, mediaType == imageType)
+                                    .putBoolean(UPLOAD_LOGO, logoFlag)
+                                    .build()
+                    )
+                }
+                .flatMap {
+                    logv("$uuid flatMap")
 
-                request
-            }
-            .map {
-                logv("$uuid map")
-                Result.success(
-                    Data.Builder()
-                        .putString(UPLOAD_MEDIA_OBJECTS_RESULT, gson.toJson(it))
-                        .build()
-                )
-            }
-            .subscribeOn(Schedulers.io())
-            .observeOn(AndroidSchedulers.mainThread())
+                    val request = if (logoFlag) {
+                        logv("$uuid createLogoForThisUser")
+                        createLogoForThisUser(it)
+                    } else {
+                        logv("$uuid createView")
+                        createView(it)
+                    }
+
+                    request
+                }
+                .map {
+                    logv("$uuid map")
+                    Result.success(
+                            Data.Builder()
+                                    .putString(UPLOAD_MEDIA_OBJECTS_RESULT, gson.toJson(it))
+                                    .build()
+                    )
+                }
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
     }
 
     var progress: ProgressInfo? = null
 
     override fun onProgress(progressInfo: ProgressInfo?) {
-        logv("$uuid onProgress percent=${progressInfo?.percent} speed=${progressInfo?.speed} $progressInfo")
+//        logv("$uuid onProgress percent=${progressInfo?.percent} speed=${progressInfo?.speed} $progressInfo")
         progress = progressInfo
-        notificationPublisher.createUploadNotification(fileName, notifyUploadId, progress?.percent)
+//        notificationPublisher.createUploadNotification(fileName, notifyUploadId, progress?.percent)
+        ContextHelper.getContext().let {
+            val uploadingView = UploadingView(adsId, progress?.percent, mediaType == imageType)
+            val intent = Intent(MediaObjectOperations::class.java.simpleName)
+                    .putExtra(MediaObjectOperations.UPLOAD_MEDIA_VIEW, gson.toJson(uploadingView))
+            LocalBroadcastManager.getInstance(it!!).sendBroadcast(intent)
+        }
     }
 
     override fun onError(id: Long, e: java.lang.Exception?) {

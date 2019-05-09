@@ -16,6 +16,7 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
         const val ARG_FILE_PATH = "ARG_FILE_PATH"
         const val ARG_MEDIA_TYPE = "ARG_MEDIA_TYPE"
         const val ARG_LOGO_FLAG = "ARG_LOGO_FLAG"
+        const val UPLOAD_MEDIA_VIEW = "UPLOAD_MEDIA_VIEW"
     }
 
     class Builder {

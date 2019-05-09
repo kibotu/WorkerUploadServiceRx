@@ -62,10 +62,10 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
                 )
 
             val constraints = Constraints.Builder().apply {
-                setRequiresBatteryNotLow(true)
-                setRequiredNetworkType(NetworkType.UNMETERED)
+                setRequiresBatteryNotLow(false) // If want to switch it ON this constraint better to inform user.
+                setRequiredNetworkType(NetworkType.CONNECTED) // Handle Wifi inside the app module.
                 setRequiresCharging(false)
-                setRequiresStorageNotLow(true)
+                setRequiresStorageNotLow(false) // I dont think we need that
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
                     setRequiresDeviceIdle(false)
             }.build()

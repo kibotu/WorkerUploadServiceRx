@@ -40,6 +40,8 @@ internal class UploadWorker(
 
     private val logoFlag = inputData.getBoolean(MediaObjectOperations.ARG_LOGO_FLAG, false)
 
+    private val backgroundFlag = inputData.getBoolean(MediaObjectOperations.ARG_BACKGROUND_FLAG, false)
+
     private val imageType = MediaObjectType.INTERNAL_IMAGE.name
 
     private val fileName = filePath.substring(filePath.lastIndexOf("/") + 1)
@@ -147,7 +149,7 @@ internal class UploadWorker(
 
     private fun createView(it: Media): Single<CreateViewResponse> = when (mediaType) {
         imageType -> uploadService.createInternalView(adId = adsId, sourceMedia = it.id!!)
-        else -> uploadService.createExternalView(adId = adsId, sourceMedia = it.id!!)
+        else -> uploadService.createExternalView(adId = adsId, sourceMedia = it.id!!, useBackgroundFree = backgroundFlag)
     }
 
     private fun createLogoForThisUser(it: Media): Single<User> = uploadService.createLogoView(it.id!!)

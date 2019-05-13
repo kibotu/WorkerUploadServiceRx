@@ -16,6 +16,7 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
         const val ARG_FILE_PATH = "ARG_FILE_PATH"
         const val ARG_MEDIA_TYPE = "ARG_MEDIA_TYPE"
         const val ARG_LOGO_FLAG = "ARG_LOGO_FLAG"
+        const val ARG_BACKGROUND_FLAG = "ARG_BACKGROUND_FLAG"
         const val UPLOAD_MEDIA_VIEW = "UPLOAD_MEDIA_VIEW"
     }
 
@@ -26,6 +27,8 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
         private var adsId = ""
 
         private var isUploadingLogo = false
+
+        private var wantBackgroundFree = false
 
         private var pushNotificationAppName: String = R.string.app_name.resString
 
@@ -49,6 +52,11 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
             return this
         }
 
+        fun setBackgroundFree(flag: Boolean): Builder {
+            wantBackgroundFree = flag
+            return this
+        }
+
         /**
          * Creates the [WorkContinuation] depending on the list of selected filters.
          *
@@ -56,11 +64,11 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
          */
         fun build(): MediaObjectOperations {
             var continuation = WorkManager.getInstance()
-                .beginUniqueWork(
-                    "watch_wifi",
-                    ExistingWorkPolicy.APPEND,
-                    OneTimeWorkRequest.from(WifiConnectWorker::class.java)
-                )
+                    .beginUniqueWork(
+                            "watch_wifi",
+                            ExistingWorkPolicy.APPEND,
+                            OneTimeWorkRequest.from(WifiConnectWorker::class.java)
+                    )
 
             val constraints = Constraints.Builder().apply {
                 setRequiresBatteryNotLow(false) // If want to switch it ON this constraint better to inform user.
@@ -73,12 +81,12 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
 
             files.forEach {
                 val upload = OneTimeWorkRequestBuilder<UploadWorker>()
-                    .setInputData(createInputData(it))
-                    .setConstraints(constraints)
-                    .addTag(adsId)
-                    .addTag(it.first)
-                    .addTag(MediaObjectOperations::class.java.simpleName)
-                    .build()
+                        .setInputData(createInputData(it))
+                        .setConstraints(constraints)
+                        .addTag(adsId)
+                        .addTag(it.first)
+                        .addTag(MediaObjectOperations::class.java.simpleName)
+                        .build()
 
                 continuation = continuation.then(upload)
             }
@@ -87,10 +95,11 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
         }
 
         private fun createInputData(pair: Pair<String, MediaObjectType>): Data = workDataOf(
-            ARG_FILE_PATH to pair.first,
-            ARG_MEDIA_TYPE to pair.second.name,
-            ARG_ADS_ID to adsId,
-            ARG_LOGO_FLAG to isUploadingLogo
+                ARG_FILE_PATH to pair.first,
+                ARG_MEDIA_TYPE to pair.second.name,
+                ARG_ADS_ID to adsId,
+                ARG_LOGO_FLAG to isUploadingLogo,
+                ARG_BACKGROUND_FLAG to wantBackgroundFree
         )
     }
 }

@@ -12,7 +12,7 @@ import com.exozet.android.core.provider.GsonProvider.gson
 import com.exozet.android.core.storage.sharedPreference
 import com.exozet.uploader.R
 import com.exozet.uploader.models.Media
-import com.exozet.uploader.models.UploadingView
+import com.exozet.uploader.models.UploadingInfo
 import com.exozet.uploader.models.User
 import com.exozet.uploader.models.response.CreateViewResponse
 import com.exozet.uploader.network.NetworkModule
@@ -135,7 +135,7 @@ internal class UploadWorker(
         progress = progressInfo
 //        notificationPublisher.createUploadNotification(fileName, notifyUploadId, progress?.percent)
         ContextHelper.getContext().let {
-            val uploadingView = UploadingView(adsId, progress?.percent, mediaType == imageType)
+            val uploadingView = UploadingInfo(adsId, progress?.percent, mediaType == imageType)
             val intent = Intent(MediaObjectOperations::class.java.simpleName)
                     .putExtra(MediaObjectOperations.UPLOAD_MEDIA_VIEW, gson.toJson(uploadingView))
             LocalBroadcastManager.getInstance(it!!).sendBroadcast(intent)

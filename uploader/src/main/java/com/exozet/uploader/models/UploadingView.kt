@@ -6,5 +6,5 @@ import org.parceler.Parcel
 data class UploadingView(
         var adId: String? = null,
         var progress: Int? = null,
-        var isImage: Boolean? = null
+        var isImage: Boolean = false
 )

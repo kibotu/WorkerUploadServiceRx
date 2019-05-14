@@ -99,7 +99,7 @@ internal class UploadWorker(
                             Data.Builder()
                                     .putString(UPLOAD_AD_ID, adsId)
                                     .putBoolean(UPLOAD_WAS_IMAGE, mediaType == imageType)
-                                    .putBoolean(UPLOAD_LOGO, logoFlag)
+                                    .putBoolean(UPLOAD_LOGO_FLAG, logoFlag)
                                     .build()
                     )
                 }
@@ -121,6 +121,7 @@ internal class UploadWorker(
                     Result.success(
                             Data.Builder()
                                     .putString(UPLOAD_MEDIA_OBJECTS_RESULT, gson.toJson(it))
+                                    .putBoolean(UPLOAD_LOGO_FLAG, logoFlag)
                                     .build()
                     )
                 }
@@ -162,6 +163,6 @@ internal class UploadWorker(
         const val UPLOAD_MEDIA_OBJECTS_RESULT = "UPLOAD_MEDIA_OBJECTS_RESULT"
         const val UPLOAD_AD_ID = "UPLOAD_AD_ID"
         const val UPLOAD_WAS_IMAGE = "UPLOAD_WAS_IMAGE"
-        const val UPLOAD_LOGO = "UPLOAD_LOGO"
+        const val UPLOAD_LOGO_FLAG = "UPLOAD_LOGO_FLAG"
     }
 }

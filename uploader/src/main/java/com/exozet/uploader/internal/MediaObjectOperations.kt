@@ -18,6 +18,7 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
         const val ARG_LOGO_FLAG = "ARG_LOGO_FLAG"
         const val ARG_BACKGROUND_FLAG = "ARG_BACKGROUND_FLAG"
         const val UPLOAD_MEDIA_VIEW = "UPLOAD_MEDIA_VIEW"
+        const val UPLOAD_LOGO = "UPLOAD_LOGO"
     }
 
     class Builder {
@@ -29,6 +30,9 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
         private var isUploadingLogo = false
 
         private var wantBackgroundFree = false
+
+        //Use NOT_LOGO when uploading other staff.
+        private var logoTAG = "NOT_LOGO"
 
         private var pushNotificationAppName: String = R.string.app_name.resString
 
@@ -48,6 +52,7 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
         }
 
         fun setLogoFlag(): Builder {
+            logoTAG = UPLOAD_LOGO
             isUploadingLogo = true
             return this
         }
@@ -85,6 +90,7 @@ class MediaObjectOperations private constructor(val continuation: WorkContinuati
                         .setConstraints(constraints)
                         .addTag(adsId)
                         .addTag(it.first)
+                        .addTag(logoTAG) // could be empty string
                         .addTag(MediaObjectOperations::class.java.simpleName)
                         .build()
 

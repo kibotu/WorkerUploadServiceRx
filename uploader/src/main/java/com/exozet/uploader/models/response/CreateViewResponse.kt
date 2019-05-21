@@ -17,5 +17,7 @@ data class CreateViewResponse(
     var mobileDeUser: User? = null,
     var createdAt: String? = null,
     var meta: Meta? = null,
-    var publicUrls: PublicUrls? = null
+    var publicUrls: PublicUrls? = null,
+    var exportFileMediaUrl: String? = null,
+    var thumbnailMediaUrl: String? = null
 )

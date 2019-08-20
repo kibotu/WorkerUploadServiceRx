@@ -73,7 +73,7 @@ dependencies {
     implementation libs.supportAppCompat
     implementation libs.appCompatResources
     implementation libs.supportAnnotations
-    implementation libs.androidKtx
+    implementation libs.androidKtxCore
 
     implementation libs.rx2java
     implementation libs.rx2Android
@@ -87,14 +87,14 @@ dependencies {
     implementation libs.archWorkRuntime
     implementation libs.archWorkRxJava2
 
-    compileOnly libs.exozetCore
-    compileOnly libs.logger
-
     implementation libs.parceler
     kapt libs.parcelerProcessor
 
 //    implementation libs.progressManager
     implementation libs.progressManagerFork
+
+    compileOnly libs.exozetCore
+    compileOnly libs.logger
 }
 
 configurations.all {
@@ -105,7 +105,7 @@ configurations.all {
     resolutionStrategy.force libs.supportAppCompat
     resolutionStrategy.force libs.appCompatResources
     resolutionStrategy.force libs.supportAnnotations
-    resolutionStrategy.force libs.androidKtx
+    resolutionStrategy.force libs.androidKtxCore
     resolutionStrategy.force libs.gson
 }
 

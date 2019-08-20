@@ -2,7 +2,8 @@ package com.exozet.uploader.network
 
 import com.exozet.android.core.extensions.resBoolean
 import com.exozet.android.core.extensions.resLong
-import com.exozet.android.core.extensions.toJsonPrettyPrinting
+import com.exozet.android.core.gson.gson
+import com.exozet.android.core.gson.toJsonPrettyPrinting
 import com.exozet.android.core.services.network.interceptors.*
 import com.exozet.android.core.storage.secureStorage
 import com.exozet.android.core.storage.sharedPreference
@@ -35,13 +36,12 @@ class NetworkModule {
         .addInterceptor(ContentTypeInterceptor())
         .addInterceptor(AuthorizationInterceptor { accessToken })
         .addInterceptor(createHttpLoggingInterceptor { R.bool.enable_http_logging.resBoolean })
-        .addInterceptor(LoadingInterceptor { logv(it.toJsonPrettyPrinting()) })
-        .addCertificates(/*"certificate.pem"*/ dangerouslyTrustingAllHosts = R.bool.dangerously_trusting_all_hosts.resBoolean)
+        .addInterceptor(LoadingInterceptor { logv { it.toJsonPrettyPrinting() } })
 
     private inline fun <reified T> createWebService(okHttpClient: OkHttpClient, url: String): T = Retrofit.Builder()
         .baseUrl(url)
         .client(okHttpClient)
-        .addConverterFactory(GsonConverterFactory.create())
+        .addConverterFactory(GsonConverterFactory.create(gson))
         .addCallAdapterFactory(RxJava2CallAdapterFactory.create())
         .build()
         .create(T::class.java)

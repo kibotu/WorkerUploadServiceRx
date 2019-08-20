@@ -7,8 +7,8 @@ import androidx.work.Data
 import androidx.work.RxWorker
 import androidx.work.WorkerParameters
 import com.exozet.android.core.extensions.resString
+import com.exozet.android.core.gson.gson
 import com.exozet.android.core.misc.UIDGenerator
-import com.exozet.android.core.provider.GsonProvider.gson
 import com.exozet.android.core.storage.sharedPreference
 import com.exozet.uploader.R
 import com.exozet.uploader.models.Media

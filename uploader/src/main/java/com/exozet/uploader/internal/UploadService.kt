@@ -6,6 +6,7 @@ import com.exozet.uploader.models.request.CreateLogoViewRequest
 import com.exozet.uploader.models.request.CreateViewRequest
 import io.reactivex.Single
 import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import java.io.File
@@ -15,7 +16,7 @@ class UploadService(var uploadApi: UploadApi) {
     fun uploadExternalVideo(video: File): Single<Media> {
         val binaryContent = prepareFilePart(video, "video/mp4")
         val providerName = RequestBody.create(
-            MediaType.parse("text/plain"),
+            "text/plain".toMediaTypeOrNull(),
             "Application\\Sonata\\MediaBundle\\Provider\\VideoProvider"
         )
         return uploadApi.uploadExternalVideo(providerName, binaryContent)
@@ -24,7 +25,7 @@ class UploadService(var uploadApi: UploadApi) {
     fun uploadInternalImage(image: File): Single<Media> {
         val binaryContent = prepareFilePart(image, "image/jpeg")
         val providerName =
-            RequestBody.create(MediaType.parse("text/plain"), "sonata.media.provider.image")
+            RequestBody.create("text/plain".toMediaTypeOrNull(), "sonata.media.provider.image")
 
         return uploadApi.uploadInternalImage(providerName, binaryContent)
     }
@@ -61,7 +62,7 @@ class UploadService(var uploadApi: UploadApi) {
         return MultipartBody.Part.createFormData(
             "binaryContent",
             file.name,
-            RequestBody.create(MediaType.parse(mediaType), file)
+            RequestBody.create(mediaType.toMediaTypeOrNull(), file)
         )
     }
 }

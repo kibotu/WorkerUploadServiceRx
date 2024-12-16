@@ -1,2 +1,1 @@
-include ':app', ':uploader'
-rootProject.name='UploadService'
+include ':app', ':WorkerUploadServiceRx'

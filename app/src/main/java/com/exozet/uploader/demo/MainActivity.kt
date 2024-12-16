@@ -8,56 +8,58 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.work.WorkManager
-import com.exozet.android.core.extensions.onClick
-import com.exozet.android.core.storage.secureStorage
-import com.exozet.android.core.storage.sharedPreference
 import com.exozet.uploader.copyAssetFileToCache
+import com.exozet.uploader.demo.databinding.ActivityMainBinding
 import com.exozet.uploader.internal.MediaObjectOperations
 import com.exozet.uploader.network.NetworkModule
-import kotlinx.android.synthetic.main.activity_main.*
-import net.kibotu.logger.LogcatLogger
-import net.kibotu.logger.Logger
-import net.kibotu.logger.Logger.logv
+import sharedPreference
+import timber.log.Timber
 
 class MainActivity : AppCompatActivity() {
 
-    private var accessToken by secureStorage("access_token", "")
+    private lateinit var binding: ActivityMainBinding
+
+    private var accessToken by sharedPreference("access_token", "")
 
     private var baseUrl by sharedPreference(NetworkModule.UPLOAD_BASE_URL_KEY, "")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        Logger.addLogger(LogcatLogger())
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         accessToken = "6320447e-3e22-4d4c-b29a-89216cd82e4f"
-        baseUrl = "http://mobile.de.stage1.prod.exozet.com" // http://mobile.de.stage1.prod.exozet.com/api/media_objects
+        baseUrl =
+            "http://mobile.de.stage1.prod.exozet.com" // http://mobile.de.stage1.prod.exozet.com/api/media_objects
 
-        WorkManager.getInstance().pruneWork()
+        binding.setup()
+    }
 
-        upload_image.onClick {
-            logv("uploadImage")
+    private fun ActivityMainBinding.setup() {
+        WorkManager.getInstance(applicationContext).pruneWork()
+
+        uploadImage.setOnClickListener {
+            Timber.v("uploadImage")
             uploadImage("183675255", "car.png")
         }
 
-        upload_video.onClick {
+        uploadVideo.setOnClickListener {
             //            uploadVideo("265106349", "1556182710212_183675255.mp4")
             uploadVideo("183675255", "test.mp4")
         }
 
-        upload_multiple_images.onClick {
+        uploadMultipleImages.setOnClickListener {
             uploadMultipleImages()
         }
 
-        LocalBroadcastManager.getInstance(this)
-                .registerReceiver(broadcastReceiver, intentFilter())
+        LocalBroadcastManager.getInstance(this@MainActivity)
+            .registerReceiver(broadcastReceiver, intentFilter())
     }
 
     override fun onPause() {
         super.onPause()
         LocalBroadcastManager.getInstance(this)
-                .unregisterReceiver(broadcastReceiver)
+            .unregisterReceiver(broadcastReceiver)
     }
 
     private fun uploadMultipleImages() {
@@ -68,23 +70,23 @@ class MainActivity : AppCompatActivity() {
 
     private fun uploadImage(adsId: String, fileName: String) {
         val mediaObjectOperations = MediaObjectOperations.Builder()
-                .addImage(copyAssetFileToCache(fileName)!!.path)
-                .setAdsId(adsId)
-                .build()
+            .addImage(copyAssetFileToCache(fileName)!!.path)
+            .setAdsId(adsId)
+            .build()
         mediaObjectOperations.continuation.enqueue()
     }
 
     private fun uploadVideo(adsId: String, fileName: String) {
         val mediaObjectOperations = MediaObjectOperations.Builder()
-                .addVideo(copyAssetFileToCache(fileName)!!.path)
-                .setAdsId(adsId)
-                .build()
+            .addVideo(copyAssetFileToCache(fileName)!!.path)
+            .setAdsId(adsId)
+            .build()
         mediaObjectOperations.continuation.enqueue()
     }
 
     val broadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(contxt: Context?, intent: Intent?) {
-            logv(intent?.getStringExtra(MediaObjectOperations.UPLOAD_MEDIA_VIEW))
+            Timber.v(intent?.getStringExtra(MediaObjectOperations.UPLOAD_MEDIA_VIEW))
         }
     }
 

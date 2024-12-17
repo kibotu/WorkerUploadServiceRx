@@ -8,6 +8,7 @@ import com.exozet.uploader.internal.network.AuthorizationInterceptor
 import com.exozet.uploader.internal.network.ContentTypeInterceptor
 import com.exozet.uploader.internal.network.LoadingInterceptor
 import com.exozet.uploader.internal.network.createHttpLoggingInterceptor
+import com.exozet.uploader.internal.storage.sharedPreference
 import me.jessyan.progressmanager.ProgressManager
 import net.kibotu.resourceextension.resBoolean
 import net.kibotu.resourceextension.resLong
@@ -15,7 +16,6 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory
 import retrofit2.converter.gson.GsonConverterFactory
-import sharedPreference
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 

@@ -145,5 +145,7 @@ dependencies {
 
     implementation libs.timber
     implementation libs.localbroadcastmanager
+    implementation libs.applicationProvider
+    implementation libs.preferenceKtx
 }
 

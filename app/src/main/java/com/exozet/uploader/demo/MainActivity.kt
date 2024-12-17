@@ -12,7 +12,6 @@ import com.exozet.uploader.copyAssetFileToCache
 import com.exozet.uploader.demo.databinding.ActivityMainBinding
 import com.exozet.uploader.internal.MediaObjectOperations
 import com.exozet.uploader.network.NetworkModule
-import sharedPreference
 import timber.log.Timber
 
 class MainActivity : AppCompatActivity() {

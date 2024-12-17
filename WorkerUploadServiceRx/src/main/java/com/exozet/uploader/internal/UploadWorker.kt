@@ -8,6 +8,7 @@ import androidx.work.RxWorker
 import androidx.work.WorkerParameters
 import com.exozet.uploader.R
 import com.exozet.uploader.internal.gson.gson
+import com.exozet.uploader.internal.storage.sharedPreference
 import com.exozet.uploader.models.Media
 import com.exozet.uploader.models.UploadingInfo
 import com.exozet.uploader.models.User
@@ -20,7 +21,6 @@ import me.jessyan.progressmanager.ProgressListener
 import me.jessyan.progressmanager.ProgressManager
 import me.jessyan.progressmanager.body.ProgressInfo
 import net.kibotu.resourceextension.resString
-import sharedPreference
 import timber.log.Timber
 import java.io.File
 

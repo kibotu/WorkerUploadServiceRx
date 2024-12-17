@@ -1,3 +1,5 @@
+package com.exozet.uploader.internal.storage
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.SharedPreferences.Editor
@@ -10,7 +12,7 @@ import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 
-private class SharedPreferenceDelegate<T>(
+internal class SharedPreferenceDelegate<T>(
     private val context: Context,
     private val defaultValue: T,
     private val getter: SharedPreferences.(String, T) -> T,
@@ -33,11 +35,11 @@ private class SharedPreferenceDelegate<T>(
             .apply()
 }
 
-fun <T> sharedPreference(key: String, defaultValue: T): ReadWriteProperty<Any, T> =
+internal fun <T> sharedPreference(key: String, defaultValue: T): ReadWriteProperty<Any, T> =
     sharedPreference(application!!, key, defaultValue)
 
 @Suppress("UNCHECKED_CAST")
-fun <T> sharedPreference(
+internal fun <T> sharedPreference(
     context: Context = application!!,
     key: String,
     defaultValue: T
@@ -95,11 +97,11 @@ fun <T> sharedPreference(
     } as ReadWriteProperty<Any, T>
 
 
-inline fun <reified T : Parcelable> SharedPreferences.getParcelable(key: String, defValue: T): T =
+internal inline fun <reified T : Parcelable> SharedPreferences.getParcelable(key: String, defValue: T): T =
     getString(key, defValue.toJson())!!.fromJson()
 
-inline fun <reified T : Parcelable> Editor.putParcelable(key: String, value: T): Editor =
+internal inline fun <reified T : Parcelable> Editor.putParcelable(key: String, value: T): Editor =
     putString(key, value.toJson())
 
-inline fun <reified T> T.toJson(): String = gson.toJson(this)
+internal inline fun <reified T> T.toJson(): String = gson.toJson(this)
 
